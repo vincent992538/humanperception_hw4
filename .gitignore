@@ -1,0 +1,9 @@
+# Datasets (download with the commands in README.md)
+data/
+
+# Course handout
+HW4.pdf
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

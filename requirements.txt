@@ -1,0 +1,14 @@
+# Python 3.11. Install torch/torchvision from the CUDA index first, e.g.
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+torch==2.5.1
+torchvision==0.20.1
+transformers==4.56.2
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.1.1
+matplotlib==3.11.2
+opencv-python-headless==5.1.0.95
+pycocotools==2.0.11
+pillow==13.0.0
+tqdm==4.70.1
+gdown

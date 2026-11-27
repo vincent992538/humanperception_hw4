@@ -1,0 +1,11 @@
+{
+  "n": 100,
+  "seed": 0,
+  "sigma": 0.0,
+  "head_fusion": "mean",
+  "model": "google/vit-base-patch16-224",
+  "human_map_sigma": 19,
+  "sauc_negatives": "fixations pooled from all other sampled images",
+  "gradcam_layer": "encoder.layer[11].layernorm_before",
+  "runtime_s": 84.2
+}
