@@ -2,9 +2,11 @@
 
 Usage: python scripts/analysis.py [--run outputs/main] [--out outputs/figures]
 Writes:
-  fig1_overall.png        CC / NSS / sAUC distributions per method with reference lines
-  fig2_groups.png         sAUC by image content (person) and model correctness
-  fig3_depth.png          CC / sAUC vs. layer for the three attention readouts (mean, 95% CI)
+  fig1_overview.{png,pdf} report Fig. 1: CC / sAUC per image and sAUC by depth
+  fig2_cases.{png,pdf}    report Fig. 2: the six case studies
+  supp_overall.png        CC / NSS / sAUC distributions per method with reference lines
+  supp_groups.png         sAUC by image content (person) and model correctness
+  supp_depth.png          CC / sAUC vs. layer for the three attention readouts (mean, 95% CI)
   candidates_*.png        lowest-alignment images per method, for picking case studies
   stats.csv               every test reported in the text
 """
@@ -80,7 +82,7 @@ def fig_overall(d, out):
     fig.suptitle(f"Human-model alignment on {len(d)} SALICON val images  (dots = images; marker = mean, bar = 95% bootstrap CI)",
                  x=0.01, ha="left", fontsize=9, color=INK2)
     fig.tight_layout()
-    fig.savefig(out / "fig1_overall.png", dpi=200)
+    fig.savefig(out / "supp_overall.png", dpi=200)
     plt.close(fig)
 
 
@@ -111,7 +113,7 @@ def fig_groups(d, out):
     axes[1].set_title("By model correctness", loc="left", fontweight="bold")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=8)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
-    fig.savefig(out / "fig2_groups.png", dpi=200)
+    fig.savefig(out / "supp_groups.png", dpi=200)
     plt.close(fig)
 
 
@@ -138,7 +140,7 @@ def fig_depth(layers, d, out):
     fig.suptitle("Alignment by depth (mean, shaded = 95% bootstrap CI over images)", x=0.01, ha="left",
                  fontsize=9, color=INK2)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig(out / "fig3_depth.png", dpi=200)
+    fig.savefig(out / "supp_depth.png", dpi=200)
     plt.close(fig)
 
 
@@ -168,6 +170,96 @@ def case_grid(d, maps, ids, rows, path, title):
     fig.suptitle(title, x=0.01, ha="left", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.1 / len(rows)), h_pad=1.6)
     fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+SHORT = {"gradcam": "Grad-\nCAM\npred.", "gradcam_gt": "Grad-\nCAM\nGT", "rollout": "Roll-\nout",
+         "center": "Center", "human_half": "Human\nsplit-\nhalf"}
+
+
+def fig_report_overview(d, layers, out):
+    """Report Fig. 1: CC and sAUC per image, plus sAUC by depth."""
+    methods = ["gradcam", "gradcam_gt", "rollout", "center", "human_half"]
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.35), gridspec_kw={"width_ratios": [1, 1, 1.05]})
+    rng = np.random.default_rng(0)
+    for ax, k in zip(axes[:2], ["cc", "sauc"]):
+        for i, m in enumerate(methods):
+            v = d[f"{k}_{m}"].dropna().values
+            ax.scatter(i + rng.uniform(-0.2, 0.2, v.size), v, s=4, color=COLOR[m], alpha=0.4, lw=0)
+            mean, lo, hi = boot_ci(v)
+            ax.errorbar(i, mean, yerr=[[mean - lo], [hi - mean]], fmt="o", ms=4.5, color=INK,
+                        mfc=COLOR[m], mec="white", mew=0.8, elinewidth=1.3, capsize=0, zorder=3)
+            ax.annotate(f"{mean:.2f}", (i + 0.24, mean), fontsize=6.5, color=INK, va="center")
+        ax.axhline(CHANCE[k], color=AXIS, lw=0.8, ls="--", zorder=1)
+        ax.set_xticks(range(len(methods)), [SHORT[m] for m in methods], fontsize=6)
+        ax.tick_params(axis="y", labelsize=6.5)
+        ax.set_title(f"({'ab'[k == 'sauc']}) {METRIC[k]} per image", loc="left", fontsize=8, fontweight="bold")
+        ax.grid(axis="x", visible=False)
+    ax = axes[2]
+    names = {"gradcam": "Grad-CAM at layer L", "rollout": "Rollout, layers 1..L",
+             "raw_attn": "CLS attention, layer L"}
+    for m, name in names.items():
+        sub = layers[layers.method == m]
+        st = np.array([boot_ci(sub[sub.layer == l]["sauc"]) for l in range(1, 13)])
+        ax.fill_between(range(1, 13), st[:, 1], st[:, 2], color=COLOR[m], alpha=0.18, lw=0)
+        ax.plot(range(1, 13), st[:, 0], color=COLOR[m], lw=1.4, marker="o", ms=2.5, label=name)
+    ax.axhline(d["sauc_human_half"].mean(), color=COLOR["human_half"], lw=0.8, ls="--")
+    ax.annotate("human split-half", (1, d["sauc_human_half"].mean()), xytext=(0, 1.5),
+                textcoords="offset points", fontsize=6, color=INK2, va="bottom")
+    ax.axhline(0.5, color=AXIS, lw=0.8, ls="--")
+    ax.set_xticks(range(1, 13))
+    ax.tick_params(labelsize=6.5)
+    ax.set_xlabel("layer L", fontsize=7)
+    ax.set_ylim(0.44, 0.82)
+    ax.legend(fontsize=6, loc="center right", bbox_to_anchor=(1.0, 0.36), handlelength=1.4)
+    ax.set_title("(c) sAUC by depth", loc="left", fontsize=8, fontweight="bold")
+    fig.tight_layout(w_pad=0.8)
+    fig.savefig(out / "fig1_overview.png", dpi=300)
+    fig.savefig(out / "fig1_overview.pdf")
+    plt.close(fig)
+
+
+def fig_report_cases(d, maps, ids, cases, out):
+    """Report Fig. 2: input, human map and three model maps for each case, CC in each panel."""
+    idx = {i: n for n, i in enumerate(ids)}
+    cols = ["Input image", "Human (SALICON)", "Grad-CAM, predicted class", "Grad-CAM, GT class",
+            "Attention Rollout"]
+    fig, axes = plt.subplots(len(cases), 5, figsize=(7.2, 1.13 * len(cases) + 0.2))
+    for ci, (ax_row, c) in enumerate(zip(axes, cases)):
+        r = d[d.image.str.endswith(c)].iloc[0]
+        n = idx[r.image]
+        img = data.load_image(r.image)
+        human = data.load_human_map(r.image)
+        panels = [(None, None), (human, None),
+                  (to_image_space(maps["gradcam_by_layer"][n, 11], human.shape), r.cc_gradcam),
+                  (to_image_space(maps["gradcam_gt"][n], human.shape), r.cc_gradcam_gt),
+                  (to_image_space(maps["rollout_by_layer"][n, 11], human.shape), r.cc_rollout)]
+        for j, (ax, (m, ccv)) in enumerate(zip(ax_row, panels)):
+            ax.imshow(img)
+            if m is not None:
+                ax.imshow(np.zeros_like(m), cmap="gray", alpha=0.35, vmin=0, vmax=1)
+                ax.imshow(m, cmap="inferno", alpha=0.62, vmin=0, vmax=1)
+            if ccv is not None:
+                ax.text(0.03, 0.04, f"CC {ccv:+.2f}", transform=ax.transAxes, fontsize=6, color="white",
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.7))
+            if j == 3:
+                ax.text(0.97, 0.96, r.gt_target, transform=ax.transAxes, fontsize=5.5, color="white",
+                        ha="right", va="top",
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.7))
+            if j == 2:
+                ax.text(0.97, 0.96, r.pred, transform=ax.transAxes, fontsize=5.5, color="white",
+                        ha="right", va="top",
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.7))
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+            if ci == 0:
+                ax.set_title(cols[j], fontsize=7)
+        ax_row[0].set_ylabel(f"C{ci + 1}", fontsize=8, fontweight="bold", rotation=0, labelpad=9, va="center")
+    fig.subplots_adjust(left=0.04, right=0.995, top=0.96, bottom=0.005, wspace=0.03, hspace=0.05)
+    fig.savefig(out / "fig2_cases.png", dpi=300)
+    fig.savefig(out / "fig2_cases.pdf", dpi=200)
     plt.close(fig)
 
 
@@ -226,14 +318,16 @@ def main():
     z = np.load(run / "maps.npz", allow_pickle=False)
     maps, ids = {k: z[k] for k in z.files if k != "ids"}, list(z["ids"])
 
-    fig_overall(d, out)
-    fig_groups(d, out)
-    fig_depth(layers, d, out)
+    fig_report_overview(d, layers, out)          # report Fig. 1
+    fig_overall(d, out)                          # supplementary: CC / NSS / sAUC distributions
+    fig_groups(d, out)                           # supplementary: sAUC by content / correctness
+    fig_depth(layers, d, out)                    # supplementary: CC and sAUC by depth
 
-    # Case studies, picked by inspecting candidates_*.png to cover distinct failure types.
+    # Case studies. Candidates are the ten lowest-CC images per method (candidates_*.png,
+    # 18 unique images); we inspected them and hand-picked six with distinct failure types,
+    # at most one per predicted class.
     cases = ["364745", "483446", "496081", "205435", "035326", "527961"]
-    case_rows = pd.concat([d[d.image.str.endswith(c)] for c in cases])
-    case_grid(d, maps, ids, case_rows, out / "fig4_cases.png", "Representative low-alignment cases")
+    fig_report_cases(d, maps, ids, cases, out)   # report Fig. 2
 
     k = args.n_candidates
     case_grid(d, maps, ids, d.nsmallest(k, "cc_gradcam"), out / "candidates_gradcam.png",

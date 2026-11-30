@@ -30,7 +30,7 @@ def load_human_map(img_id):
 
 
 # Gaussian sigma (px) that reproduces the official SALICON maps from pooled fixations
-# (CC 0.9999 on 20 val images; see README).
+# (mean CC 0.9997 on the 100 sampled val images; see extra_analyses.py).
 HUMAN_MAP_SIGMA = 19
 
 

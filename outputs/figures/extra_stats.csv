@@ -1,0 +1,48 @@
+section,quantity,value,min,n,p,p_holm
+sigma_check,"CC(blurred pooled fixations, official map), sigma=13px",0.9872210476931333,0.969879615183077,,,
+sigma_check,"CC(blurred pooled fixations, official map), sigma=16px",0.9974859919862109,0.9930748984392102,,,
+sigma_check,"CC(blurred pooled fixations, official map), sigma=19px",0.9997351811454301,0.9967881843645923,,,
+sigma_check,"CC(blurred pooled fixations, official map), sigma=22px",0.9968413876018255,0.9916178775891717,,,
+sigma_check,"CC(blurred pooled fixations, official map), sigma=25px",0.990432409205007,0.9812658558992245,,,
+blur_check,"gradcam mean CC, model-map blur sigma=0px",0.0853082574182275,,,,
+blur_check,"gradcam mean sAUC, model-map blur sigma=0px",0.4909977422633192,,,,
+blur_check,"gradcam mean CC, model-map blur sigma=10px",0.08942710989361996,,,,
+blur_check,"gradcam mean sAUC, model-map blur sigma=10px",0.4919479331243008,,,,
+blur_check,"gradcam mean CC, model-map blur sigma=20px",0.09661379659587084,,,,
+blur_check,"gradcam mean sAUC, model-map blur sigma=20px",0.49455650448304556,,,,
+blur_check,"gradcam mean CC, model-map blur sigma=30px",0.102684273185606,,,,
+blur_check,"gradcam mean sAUC, model-map blur sigma=30px",0.49782122427977193,,,,
+blur_check,"gradcam mean CC, model-map blur sigma=50px",0.10901404626808224,,,,
+blur_check,"gradcam mean sAUC, model-map blur sigma=50px",0.5050762164443826,,,,
+blur_check,gradcam max change in mean CC over sigma,0.023705788849854734,,,,
+blur_check,gradcam max change in mean sAUC over sigma,0.014078474181063394,,,,
+blur_check,"rollout mean CC, model-map blur sigma=0px",0.40494815494701425,,,,
+blur_check,"rollout mean sAUC, model-map blur sigma=0px",0.6919352795760808,,,,
+blur_check,"rollout mean CC, model-map blur sigma=10px",0.4118283026338128,,,,
+blur_check,"rollout mean sAUC, model-map blur sigma=10px",0.6945545518286801,,,,
+blur_check,"rollout mean CC, model-map blur sigma=20px",0.41793814569400056,,,,
+blur_check,"rollout mean sAUC, model-map blur sigma=20px",0.6963488705115044,,,,
+blur_check,"rollout mean CC, model-map blur sigma=30px",0.4145407115237046,,,,
+blur_check,"rollout mean sAUC, model-map blur sigma=30px",0.6937849061804987,,,,
+blur_check,"rollout mean CC, model-map blur sigma=50px",0.3884637174263701,,,,
+blur_check,"rollout mean sAUC, model-map blur sigma=50px",0.6817923956952443,,,,
+blur_check,rollout max change in mean CC over sigma,0.02947442826763047,,,,
+blur_check,rollout max change in mean sAUC over sigma,0.014556474816260101,,,,
+person,n person images with defined Grad-CAM,66.0,,,,
+person,mean person_area_union,0.13896666863952017,,66.0,,
+person,mean person_human,0.312680513041575,,66.0,,
+person,mean person_gradcam,0.11860404380293287,,66.0,,
+person,mean person_gradcam_gt,0.14630605002961702,,64.0,,
+person,mean person_rollout,0.18359623688800958,,66.0,,
+person,person_gradcam vs person_area_union (Wilcoxon),,,66.0,0.020575777096434374,0.04115155419286875
+person,person_gradcam vs person_human (Wilcoxon),,,66.0,1.2976474955197532e-09,5.190589982079013e-09
+person,person_rollout vs person_area_union (Wilcoxon),,,66.0,4.425413877311073e-09,1.3276241631933218e-08
+person,person_rollout vs person_human (Wilcoxon),,,66.0,4.4331017418996994e-10,2.2165508709498495e-09
+person,person_human vs person_area_union (Wilcoxon),,,66.0,1.7883186340939132e-10,1.072991180456348e-09
+person,person_gradcam_gt vs person_area_union (Wilcoxon),,,64.0,0.2669448293737333,0.2669448293737333
+clutter,gradcam sAUC: >8 objects (n=47) 0.489 vs <= (n=53) 0.493,,,,0.9449397720402284,1.0
+clutter,gradcam sAUC vs #objects (Spearman rho=-0.014),,,,0.8898416130504595,1.0
+clutter,rollout sAUC: >8 objects (n=47) 0.703 vs <= (n=53) 0.682,,,,0.46835538341340943,1.0
+clutter,rollout sAUC vs #objects (Spearman rho=0.062),,,,0.5412645571758515,1.0
+agreement,"Spearman rho, per-image CC Grad-CAM vs Rollout",0.2093369336933693,,,0.03659358214026933,
+agreement,"Spearman rho, per-image sAUC Grad-CAM vs Rollout",0.042760276027602746,,,0.6727184591518034,

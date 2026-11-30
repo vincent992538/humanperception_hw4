@@ -34,9 +34,22 @@ Expected layout: `data/salicon/{images,fixations,maps}/val/` (5000 files each) a
 ## Reproduce
 
 ```bash
-python scripts/run_all.py        # 100 random val images (seed 0) -> outputs/main/   (~2 min on one GPU)
-python scripts/analysis.py       # figures + statistics            -> outputs/figures/
+python scripts/run_all.py         # 100 random val images (seed 0) -> outputs/main/      (~1-2 min on a GPU or Apple MPS)
+python scripts/analysis.py        # report figures + statistics      -> outputs/figures/
+python scripts/extra_analyses.py  # sigma / blur checks, person masks, clutter -> outputs/figures/extra_stats.csv
+python scripts/occlusion.py       # occlusion test                   -> outputs/occlusion/
 ```
+
+`run_all.py` gives identical scores on CUDA (RTX 3080) and Apple MPS (M1 Pro).
+
+Where the numbers in the report come from:
+
+| Report item | File |
+|---|---|
+| Table 1, Fig. 1, group / correctness tests | `outputs/figures/stats.csv`, `fig1_overview.pdf` |
+| Fig. 2, Table 2 (cases) | `outputs/figures/fig2_cases.pdf`, `outputs/main/scores.csv`, `outputs/occlusion/occlusion.csv` |
+| σ = 19 check, blur check, person masks, clutter, Spearman | `outputs/figures/extra_stats.csv` |
+| Occlusion test | `outputs/occlusion/summary.csv`, `tests.csv` |
 
 Exploratory scripts used during development:
 `scripts/run_pilot.py` (5-image pilot) and `scripts/run_layer_cam.py` (per-layer maps on the pilot images).
@@ -54,7 +67,7 @@ Exploratory scripts used during development:
 | References | center Gaussian (σ = ¼ of each side); human split-half ceiling (subjects split in two, half A blurred with σ = 19 px predicts half B) |
 | Correctness | hand-built ImageNet→COCO class map (`src/imagenet_coco_map.py`); images whose labels have no ImageNet counterpart are "n/a" |
 
-σ = 19 px reproduces the official SALICON maps from pooled fixations (CC 0.9999 on 20 images).
+σ = 19 px reproduces the official SALICON maps from pooled fixations (mean CC 0.9997 on the 100 images; `extra_stats.csv`).
 
 ## Layout
 
@@ -64,7 +77,10 @@ src/explain.py            ViT wrapper: Grad-CAM (any layer), rollout (+ prefixes
 src/metrics.py            CC, NSS, sAUC, energy-in-mask, center-bias map
 src/imagenet_coco_map.py  ImageNet-1k → COCO category map used for correctness
 scripts/run_all.py        main experiment
-scripts/analysis.py       report figures (fig1–fig4) and stats.csv
+scripts/analysis.py       report figures (fig1, fig2), supplementary figures, stats.csv
+scripts/extra_analyses.py sigma / blur checks, person-mask energy, clutter, explanation agreement
+scripts/occlusion.py      occlusion test (human / Grad-CAM / Rollout / center / random regions)
 outputs/main/             per-image scores, per-layer scores, 14×14 maps, config
 outputs/figures/          report figures, case-study candidates, statistics
+outputs/occlusion/        occlusion results
 ```
