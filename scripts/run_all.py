@@ -25,7 +25,7 @@ from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import data, metrics  # noqa: E402
-from src.explain import MODEL_NAME, VitExplainer, to_image_space  # noqa: E402
+from src.explain import MODEL_NAME, VitExplainer, default_device, to_image_space  # noqa: E402
 from src.imagenet_coco_map import COCO_TO_IMAGENET, correctness  # noqa: E402
 
 LAYER_METHODS = {"gradcam": "gradcam_by_layer", "rollout": "rollout_by_layer", "raw_attn": "raw_attn_by_layer"}
@@ -51,7 +51,7 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = default_device()
     torch.manual_seed(args.seed)
 
     ids = sorted(random.Random(args.seed).sample(data.list_ids(), args.n))

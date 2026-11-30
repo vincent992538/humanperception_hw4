@@ -16,7 +16,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import data, metrics  # noqa: E402
-from src.explain import VitExplainer, to_image_space  # noqa: E402
+from src.explain import VitExplainer, default_device, to_image_space  # noqa: E402
 from src.imagenet_coco_map import correctness  # noqa: E402
 
 ANIMALS = {"bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"}
@@ -52,7 +52,7 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = default_device()
 
     _, info = data.coco_index()
     explainer = VitExplainer(device=device)

@@ -23,7 +23,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.run_pilot import pick_images  # noqa: E402
 from src import data, metrics  # noqa: E402
-from src.explain import VitExplainer, to_image_space  # noqa: E402
+from src.explain import VitExplainer, default_device, to_image_space  # noqa: E402
 
 METHODS = {"gradcam": ("gradcam_by_layer", "Grad-CAM at layer L"),
            "rollout": ("rollout_by_layer", "Rollout over layers 1..L"),
@@ -62,7 +62,7 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    ex = VitExplainer(device="cuda" if torch.cuda.is_available() else "cpu")
+    ex = VitExplainer(device=default_device())
 
     rows, panels = [], []
     for img_id, why in pick_images(args.seed):

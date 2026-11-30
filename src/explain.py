@@ -18,6 +18,14 @@ PREPROCESS = transforms.Compose([
 ])
 
 
+def default_device():
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 class VitExplainer:
     def __init__(self, device="cuda"):
         self.device = device
